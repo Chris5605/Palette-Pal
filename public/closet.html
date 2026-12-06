@@ -8,6 +8,8 @@
     <title>My Closet — Palette Pal</title>
     <link rel="stylesheet" href="/styles.css">
     <script src="/closet-store.js" defer></script>
+    <script src="/vendor/supabase/supabase.js" defer></script>
+    <script src="/supabase-account.js" defer></script>
     <script src="/color-utils.js" defer></script>
     <script src="/closet.js" defer></script>
   </head>
@@ -21,6 +23,7 @@
       <nav class="site-nav" aria-label="Main navigation">
         <a class="nav-link is-current" href="/closet.html" aria-current="page">My Closet</a>
         <a class="nav-link" href="/">Outfit matcher</a>
+        <span class="account-controls" data-account-controls></span>
       </nav>
     </header>
 
@@ -32,9 +35,9 @@
             <h1 id="closet-title">My Closet</h1>
             <p class="closet-intro">Keep track of pieces you own and choose them when you want outfit color ideas.</p>
           </div>
-          <span class="local-badge">Saved on this device</span>
+          <span class="local-badge">Synced to your account</span>
         </div>
-        <p class="closet-privacy">Your closet stays in this browser and is lost if this site’s data is cleared. It does not sync between devices. Only items you select are sent to Anthropic with a match request. Color-sampling photos are processed here and immediately discarded.</p>
+        <p class="closet-privacy">Sign in to sync your closet and color vision profile across devices. Your closet is also cached in this browser. Only items you select are sent to Anthropic with a match request. Color-sampling photos are processed here and immediately discarded.</p>
 
         <form id="closet-form" class="closet-form">
           <div class="closet-fields">

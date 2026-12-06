@@ -176,7 +176,16 @@ closetForm.addEventListener("submit", (event) => {
   closetColor.value = "#607b70";
   updateColorLabel();
   renderCloset();
-  closetMessage.textContent = `${newItem.name} was added to your closet on this device.`;
+  if (window.PalettePalAccount?.getUser()) {
+    void window.PalettePalAccount.saveClosetItem(newItem).then(() => {
+      closetMessage.textContent = `${newItem.name} was added to your closet and account.`;
+    }).catch((error) => {
+      console.error("Could not save the closet item to the account:", error);
+      showError("The item was saved in this browser, but could not be synced to your account.");
+    });
+  } else {
+    closetMessage.textContent = `${newItem.name} was added to your closet on this device.`;
+  }
 });
 
 closetList.addEventListener("click", (event) => {
@@ -187,7 +196,29 @@ closetList.addEventListener("click", (event) => {
   closetItems = updatedItems;
   clearMessages();
   renderCloset();
-  closetMessage.textContent = "Item removed from your closet.";
+  if (window.PalettePalAccount?.getUser()) {
+    void window.PalettePalAccount.deleteClosetItem(removeButton.dataset.deleteId).then(() => {
+      closetMessage.textContent = "Item removed from your closet and account.";
+    }).catch((error) => {
+      console.error("Could not delete the closet item from the account:", error);
+      showError("The item was removed in this browser, but could not be removed from your account.");
+    });
+  } else {
+    closetMessage.textContent = "Item removed from your closet.";
+  }
+});
+
+window.addEventListener("palette-pal-account-change", (event) => {
+  if (!event.detail.user) return;
+  void window.PalettePalAccount.syncCloset().then((items) => {
+    if (!items) return;
+    closetItems = items;
+    clearMessages();
+    renderCloset();
+  }).catch((error) => {
+    console.error("Could not refresh the synced closet:", error);
+    showError("Your account closet could not be loaded. The browser-local copy is still available.");
+  });
 });
 
 window.addEventListener("storage", (event) => {

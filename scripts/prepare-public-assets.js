@@ -6,6 +6,10 @@ const rootDirectory = path.resolve(path.dirname(fileURLToPath(import.meta.url)),
 const publicVendorDirectory = path.join(rootDirectory, "public", "vendor");
 const assets = [
   {
+    source: path.join(rootDirectory, "node_modules", "@supabase", "supabase-js", "dist", "umd", "supabase.js"),
+    destination: path.join(publicVendorDirectory, "supabase", "supabase.js"),
+  },
+  {
     source: path.join(rootDirectory, "node_modules", "markdown-it", "dist", "browser", "markdown-it.umd.min.js"),
     destination: path.join(publicVendorDirectory, "markdown-it", "markdown-it.umd.min.js"),
   },

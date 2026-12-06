@@ -10,6 +10,8 @@
     <script src="/vendor/markdown-it/markdown-it.umd.min.js" defer></script>
     <script src="/vendor/dompurify/purify.min.js" defer></script>
     <script src="/closet-store.js" defer></script>
+    <script src="/vendor/supabase/supabase.js" defer></script>
+    <script src="/supabase-account.js" defer></script>
     <script src="/color-utils.js" defer></script>
     <script src="/app.js" defer></script>
   </head>
@@ -23,6 +25,7 @@
       <nav class="site-nav" aria-label="Main navigation">
         <a class="nav-link" href="/closet.html">My Closet</a>
         <a class="nav-link is-current" href="/" aria-current="page">Outfit matcher</a>
+        <span class="account-controls" data-account-controls></span>
       </nav>
     </header>
 

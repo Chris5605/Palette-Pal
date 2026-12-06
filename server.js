@@ -49,6 +49,16 @@ export const app = express();
 app.use(express.json({ limit: "5mb" }));
 app.use(express.static(path.join(rootDirectory, "public")));
 
+app.get("/api/config", (_request, response) => {
+  if (!process.env.SUPABASE_URL || !process.env.SUPABASE_ANON_KEY) {
+    return response.status(503).json({ error: "Supabase is not configured on this server." });
+  }
+  return response.json({
+    supabaseUrl: process.env.SUPABASE_URL,
+    supabaseAnonKey: process.env.SUPABASE_ANON_KEY,
+  });
+});
+
 app.post("/api/match", async (request, response) => {
   const {
     visionType,
