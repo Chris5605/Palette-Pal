@@ -2,24 +2,39 @@
 
 Palette Pal is a mobile-friendly outfit color matcher for people with color vision deficiency. The first version supports an outfit photo (including mobile camera capture) or a manually selected clothing color, with suggestions tailored to the selected color vision profile. It does not yet include a live camera color identifier.
 
-The local-first closet is managed on its own **My Closet** page and lets users save item names, categories, approximate colors, and notes in the current browser. The matcher has three modes: use an outfit photo, pick a color, or choose up to eight closet pieces. Closet-only matching does not require a separate base color. Selected item details are sent to Anthropic only with the match request; closet entries are not uploaded or synced. Optional photo color sampling estimates the color at the center of an image in the browser, then discards the source photo without saving or uploading it. Clearing this origin's browser site data removes the closet; accounts and data export are not included yet.
+The closet is managed on its own **My Closet** page and lets users save item names, categories, approximate colors, and notes. Signed-in users can sync closet entries and a color vision profile through Supabase. The current browser also keeps a local copy for use when signed out or before account synchronization completes. The matcher has three modes: use an outfit photo, pick a color, or choose up to eight closet pieces. Closet-only matching does not require a separate base color. Selected item details are sent to Anthropic only with the match request. Optional photo color sampling estimates the color at the center of an image in the browser, then discards the source photo without saving or uploading it.
 
 ## Run locally
 
-Requirements: Node.js 20.6 or later and an Anthropic API key with access to Claude.
+Requirements: Node.js 20.6 or later, an Anthropic API key with access to Claude, and a Supabase project for account sync.
 
 1. Install dependencies with `npm install`.
-2. Copy `.env.example` to `.env` and set `ANTHROPIC_API_KEY` to your key. If you already have a local `.env`, replace its old provider key name with `ANTHROPIC_API_KEY`; keep the key value private.
+2. Copy `.env.example` to `.env`. Set `ANTHROPIC_API_KEY` to a private server-side key, and set `SUPABASE_URL` and `SUPABASE_ANON_KEY` to the public values for your Supabase project.
 3. Start the app with `npm start`.
 4. Open `http://localhost:3000`.
 
 The API key is only read by the server; do not add it to browser code or commit `.env`. The default model is configured by `ANTHROPIC_MODEL` and can be changed to any Claude model enabled for your Anthropic account. For mobile camera capture, access the app over HTTPS when testing from a phone; browsers generally restrict camera/file capture features on insecure network origins.
 
+## Supabase setup
+
+Apply `supabase/migrations/20261205170812_account_data.sql` to the Supabase project through the SQL editor or Supabase CLI. The migration creates user-owned `closet_items` and `color_profiles` tables and enables Row Level Security so authenticated users can manage only their own rows.
+
+In the Supabase dashboard:
+
+1. Enable the Email authentication provider.
+2. Set the local Site URL to `http://localhost:3000`.
+3. Add `http://localhost:3000/**` to Redirect URLs.
+4. Add the deployed Site URL and redirect URL after creating the Vercel deployment.
+
+Users sign in with an email magic link. The app merges the browser-local closet with the account closet and removes duplicates by matching item name, category, color, and notes.
+
 ## Deploy to Vercel
 
 Connect this repository to a Vercel project and deploy it as a Node.js app. Vercel detects the Express app in `server.js`; static pages and browser assets are in `public/`. The `postinstall` script copies the locally installed Markdown and sanitization browser bundles into `public/vendor/`, which is generated during deployment and is not committed. Configure `ANTHROPIC_API_KEY` as a server-side Vercel environment variable for the deployment environments where matching should be available. Do not prefix it with `VITE_`, `NEXT_PUBLIC_`, or another browser-exposed variable prefix.
 
-The closet continues to use browser `localStorage` on Vercel; no database or account is needed for that. It is stored separately for each site origin and browser profile, so a closet saved on `localhost` will not automatically appear on the Vercel domain. Use the same deployed origin and browser to retain that deployment's closet. Closet export/import between origins is not currently implemented.
+On Vercel, configure `ANTHROPIC_API_KEY`, `ANTHROPIC_MODEL`, `SUPABASE_URL`, and `SUPABASE_ANON_KEY` as server-side environment variables. Never configure or expose the Supabase service-role key in this browser app.
+
+Closets saved in browser `localStorage` remain a local fallback. When a user signs in, the app synchronizes that local copy with the signed-in account. Items also remain in the account database after they leave one browser. Add the deployed origin to Supabase's Site URL and Redirect URLs before testing magic-link sign-in.
 
 ## Photo privacy
 

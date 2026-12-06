@@ -346,6 +346,30 @@ garmentSelect.addEventListener("change", () => {
   garmentDetails.required = isOther;
   if (!isOther) garmentDetails.value = "";
 });
+const visionTypeSelect = document.querySelector("#vision-type");
+window.addEventListener("palette-pal-account-change", (event) => {
+  if (!event.detail.user) {
+    loadCloset();
+    return;
+  }
+  void window.PalettePalAccount.syncCloset().then((items) => {
+    if (items) loadCloset();
+  }).catch((error) => {
+    console.error("Could not sync the account closet:", error);
+  });
+  void window.PalettePalAccount.loadProfile().then((visionType) => {
+    if (!visionType) return;
+    visionTypeSelect.value = visionType;
+  }).catch((error) => {
+    console.error("Could not load the color vision profile:", error);
+  });
+});
+visionTypeSelect.addEventListener("change", () => {
+  if (!window.PalettePalAccount?.getUser()) return;
+  void window.PalettePalAccount.saveProfile(visionTypeSelect.value).catch((error) => {
+    console.error("Could not save the color vision profile:", error);
+  });
+});
 form.addEventListener("submit", requestMatch);
 
 loadCloset();

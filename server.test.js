@@ -33,10 +33,11 @@ test("serves the responsive app", async () => {
 });
 
 test("serves the separate closet page and shared closet scripts", async () => {
-  const [pageResponse, storeResponse, colorResponse] = await Promise.all([
+  const [pageResponse, storeResponse, colorResponse, accountResponse] = await Promise.all([
     fetch(`${baseUrl}/closet.html`),
     fetch(`${baseUrl}/closet-store.js`),
     fetch(`${baseUrl}/color-utils.js`),
+    fetch(`${baseUrl}/supabase-account.js`),
   ]);
   const html = await pageResponse.text();
 
@@ -44,6 +45,19 @@ test("serves the separate closet page and shared closet scripts", async () => {
   assert.match(html, /My Closet/);
   assert.equal(storeResponse.status, 200);
   assert.equal(colorResponse.status, 200);
+  assert.equal(accountResponse.status, 200);
+});
+
+test("reports Supabase configuration status", async () => {
+  const response = await fetch(`${baseUrl}/api/config`);
+  if (process.env.SUPABASE_URL && process.env.SUPABASE_ANON_KEY) {
+    assert.equal(response.status, 200);
+    const config = await response.json();
+    assert.equal(typeof config.supabaseUrl, "string");
+    assert.equal(typeof config.supabaseAnonKey, "string");
+  } else {
+    assert.equal(response.status, 503);
+  }
 });
 
 test("serves local Markdown and sanitization libraries", async () => {
